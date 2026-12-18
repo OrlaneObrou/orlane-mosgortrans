@@ -1,8 +1,3 @@
-const el = document.getElementById('chart-data');
-const labels = JSON.parse(el.dataset.labels);
-const passengersData = JSON.parse(el.dataset.passengers);
-const loadsData = JSON.parse(el.dataset.loads);
-
 new Chart(document.getElementById('passengersChart'), {
     type: 'bar',
     data: {
@@ -10,12 +5,19 @@ new Chart(document.getElementById('passengersChart'), {
         datasets: [{
             label: 'Пассажиров в день',
             data: passengersData,
-            backgroundColor: 'rgba(96, 165, 250, 0.6)',
-            borderColor: 'rgba(96, 165, 250, 1)',
+            backgroundColor: 'rgba(198, 93, 46, 0.6)',
+            borderColor: 'rgba(198, 93, 46, 1)',
             borderWidth: 1
         }]
     },
-    options: { responsive: true, plugins: { legend: { labels: { color: '#94a3b8' } } }, scales: { y: { ticks: { color: '#94a3b8' } }, x: { ticks: { color: '#94a3b8' } } } }
+    options: {
+        responsive: true,
+        plugins: { legend: { labels: { color: '#8a5a44' } } },
+        scales: {
+            y: { ticks: { color: '#8a5a44' } },
+            x: { ticks: { color: '#8a5a44' } }
+        }
+    }
 });
 
 new Chart(document.getElementById('loadChart'), {
@@ -26,13 +28,16 @@ new Chart(document.getElementById('loadChart'), {
             label: 'Загрузка %',
             data: loadsData,
             backgroundColor: [
-                'rgba(96, 165, 250, 0.6)',
-                'rgba(16, 185, 129, 0.6)',
-                'rgba(245, 158, 11, 0.6)',
-                'rgba(239, 68, 68, 0.6)',
-                'rgba(168, 85, 247, 0.6)'
+                'rgba(198, 93, 46, 0.6)',
+                'rgba(76, 140, 90, 0.6)',
+                'rgba(217, 154, 43, 0.6)',
+                'rgba(192, 57, 43, 0.6)',
+                'rgba(138, 90, 68, 0.6)'
             ]
         }]
     },
-    options: { responsive: true, plugins: { legend: { labels: { color: '#94a3b8' } } } }
+    options: {
+        responsive: true,
+        plugins: { legend: { labels: { color: '#8a5a44' } } }
+    }
 });
