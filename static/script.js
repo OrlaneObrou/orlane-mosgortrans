@@ -1,3 +1,8 @@
+const el = document.getElementById('chart-data');
+const labels = JSON.parse(el.dataset.labels);
+const passengersData = JSON.parse(el.dataset.passengers);
+const loadsData = JSON.parse(el.dataset.loads);
+
 new Chart(document.getElementById('passengersChart'), {
     type: 'bar',
     data: {
