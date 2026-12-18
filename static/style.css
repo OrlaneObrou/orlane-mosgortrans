@@ -6,8 +6,8 @@
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #0a1628;
-    color: #e2e8f0;
+    background-color: #fdf6f0;
+    color: #3b2416;
     line-height: 1.6;
 }
 
@@ -21,11 +21,11 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: linear-gradient(135deg, #1e3a5f 0%, #0d1f33 100%);
+    background: linear-gradient(135deg, #c65d2e 0%, #9c3f1a 100%);
     padding: 20px 30px;
     border-radius: 16px;
     margin-bottom: 30px;
-    border: 1px solid #2d4a6f;
+    border: 1px solid #9c3f1a;
 }
 
 .brand {
@@ -36,45 +36,46 @@ body {
 
 .brand-icon {
     font-size: 32px;
-    background: #1e4a7a;
+    background: #e07a4f;
     padding: 10px;
     border-radius: 12px;
+    color: #fff7f0;
 }
 
 .brand h1 {
     font-size: 22px;
     letter-spacing: 2px;
-    color: #60a5fa;
+    color: #fff7f0;
 }
 
 .brand p {
     font-size: 13px;
-    color: #94a3b8;
+    color: #f7d9c4;
 }
 
 .header-badge {
-    background: #1e4a7a;
+    background: #e07a4f;
     padding: 8px 16px;
     border-radius: 8px;
     font-weight: bold;
     font-size: 14px;
-    color: #60a5fa;
+    color: #fff7f0;
 }
 
 .main-title {
     margin-bottom: 30px;
 }
 
-    .main-title h2 {
-        font-size: 32px;
-        color: #f8fafc;
-        margin-bottom: 8px;
-    }
+.main-title h2 {
+    font-size: 32px;
+    color: #3b2416;
+    margin-bottom: 8px;
+}
 
-    .main-title p {
-        color: #94a3b8;
-        font-size: 15px;
-    }
+.main-title p {
+    color: #8a5a44;
+    font-size: 15px;
+}
 
 .kpi-grid {
     display: grid;
@@ -84,29 +85,30 @@ body {
 }
 
 .kpi-card {
-    background: #142238;
+    background: #ffffff;
     border-radius: 12px;
     padding: 20px;
-    border: 1px solid #1e3a5f;
+    border: 1px solid #edd9c9;
     display: flex;
     flex-direction: column;
+    box-shadow: 0 1px 3px rgba(60, 36, 22, 0.06);
 }
 
-    .kpi-card.good {
-        border-left: 4px solid #10b981;
-    }
+.kpi-card.good {
+    border-left: 4px solid #4c8c5a;
+}
 
-    .kpi-card.warning {
-        border-left: 4px solid #f59e0b;
-    }
+.kpi-card.warning {
+    border-left: 4px solid #d99a2b;
+}
 
-    .kpi-card.critical {
-        border-left: 4px solid #ef4444;
-    }
+.kpi-card.critical {
+    border-left: 4px solid #c0392b;
+}
 
 .kpi-label {
     font-size: 12px;
-    color: #94a3b8;
+    color: #8a5a44;
     text-transform: uppercase;
     letter-spacing: 1px;
     margin-bottom: 8px;
@@ -115,26 +117,26 @@ body {
 .kpi-value {
     font-size: 32px;
     font-weight: bold;
-    color: #f8fafc;
+    color: #3b2416;
     line-height: 1;
 }
 
 .kpi-sub {
     font-size: 13px;
-    color: #64748b;
+    color: #a57a62;
     margin-top: 4px;
 }
 
 .kpi-card.good .kpi-value {
-    color: #10b981;
+    color: #4c8c5a;
 }
 
 .kpi-card.warning .kpi-value {
-    color: #f59e0b;
+    color: #d99a2b;
 }
 
 .kpi-card.critical .kpi-value {
-    color: #ef4444;
+    color: #c0392b;
 }
 
 .charts {
@@ -145,40 +147,42 @@ body {
 }
 
 .chart-card {
-    background: #142238;
+    background: #ffffff;
     border-radius: 12px;
     padding: 20px;
-    border: 1px solid #1e3a5f;
+    border: 1px solid #edd9c9;
+    box-shadow: 0 1px 3px rgba(60, 36, 22, 0.06);
 }
 
-    .chart-card h3 {
-        font-size: 16px;
-        color: #94a3b8;
-        margin-bottom: 15px;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-    }
+.chart-card h3 {
+    font-size: 16px;
+    color: #8a5a44;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
 
-    .chart-card canvas {
-        max-height: 300px;
-    }
+.chart-card canvas {
+    max-height: 300px;
+}
 
 .table-card {
-    background: #142238;
+    background: #ffffff;
     border-radius: 12px;
     padding: 20px;
-    border: 1px solid #1e3a5f;
+    border: 1px solid #edd9c9;
     margin-bottom: 30px;
     overflow-x: auto;
+    box-shadow: 0 1px 3px rgba(60, 36, 22, 0.06);
 }
 
-    .table-card h3 {
-        font-size: 16px;
-        color: #94a3b8;
-        margin-bottom: 15px;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-    }
+.table-card h3 {
+    font-size: 16px;
+    color: #8a5a44;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
 
 table {
     width: 100%;
@@ -189,17 +193,17 @@ th {
     text-align: left;
     padding: 12px 10px;
     font-size: 12px;
-    color: #94a3b8;
+    color: #8a5a44;
     text-transform: uppercase;
     letter-spacing: 1px;
-    border-bottom: 1px solid #1e3a5f;
+    border-bottom: 1px solid #edd9c9;
 }
 
 td {
     padding: 12px 10px;
-    border-bottom: 1px solid #0d1f33;
+    border-bottom: 1px solid #f5e6da;
     font-size: 14px;
-    color: #e2e8f0;
+    color: #3b2416;
 }
 
 .status {
@@ -209,25 +213,25 @@ td {
     font-weight: bold;
 }
 
-    .status.good {
-        background: #10b98120;
-        color: #10b981;
-    }
+.status.good {
+    background: #4c8c5a20;
+    color: #4c8c5a;
+}
 
-    .status.warning {
-        background: #f59e0b20;
-        color: #f59e0b;
-    }
+.status.warning {
+    background: #d99a2b20;
+    color: #d99a2b;
+}
 
-    .status.critical {
-        background: #ef444420;
-        color: #ef4444;
-    }
+.status.critical {
+    background: #c0392b20;
+    color: #c0392b;
+}
 
 .footer {
     text-align: center;
     padding: 20px;
-    color: #64748b;
+    color: #a57a62;
     font-size: 13px;
 }
 
