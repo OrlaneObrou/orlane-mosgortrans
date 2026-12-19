@@ -1,6 +1,5 @@
 """
-Модуль сбора статистики пассажиропотока
-Веб-сервис для оценки пассажиропотока на городском транспорте (ГУП «Мосгортранс»)
+Модуль сбора статистики пассажиропотока (Module 11)
 """
 import csv
 import io
@@ -8,11 +7,16 @@ import random
 import sqlite3
 from datetime import datetime, timedelta
 
-from flask import (Flask, Response, flash, jsonify, redirect,
+from flask import (Blueprint, Response, flash, jsonify, redirect,
                    render_template, request, url_for)
 
-app = Flask(__name__)
-app.secret_key = "dev-secret-key-change-me"
+stats_bp = Blueprint(
+    "stats",
+    __name__,
+    template_folder="../templates",
+    static_folder="../static",
+)
+
 DB_PATH = "data.db"
 
 SOURCES = {"manual": "Ручной ввод", "sensor": "Датчик", "api": "API"}
@@ -26,9 +30,11 @@ SEED_ROUTES = [
     ("А-6", "Вокзал - Аэропорт", ["Казанский вокзал", "Комсомольская", "Алексеевская", "Шереметьево"]),
 ]
 
-# Относительная интенсивность по часам (утренний и вечерний пик)
-HOUR_WEIGHT = {5: .2, 6: .5, 7: 1.0, 8: 1.6, 9: 1.3, 10: .8, 11: .7, 12: .8, 13: .8, 14: .8,
-               15: .9, 16: 1.1, 17: 1.6, 18: 1.7, 19: 1.2, 20: .8, 21: .5, 22: .3}
+HOUR_WEIGHT = {
+    5: .2, 6: .5, 7: 1.0, 8: 1.6, 9: 1.3, 10: .8, 11: .7, 12: .8,
+    13: .8, 14: .8, 15: .9, 16: 1.1, 17: 1.6, 18: 1.7, 19: 1.2,
+    20: .8, 21: .5, 22: .3,
+}
 
 
 def get_db():
@@ -37,23 +43,23 @@ def get_db():
     return conn
 
 
-def init_db():
+def init_stats_db():
     conn = get_db()
     c = conn.cursor()
     c.executescript("""
-        CREATE TABLE IF NOT EXISTS routes (
+        CREATE TABLE IF NOT EXISTS stats_routes (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             route_number TEXT NOT NULL UNIQUE,
             route_name TEXT NOT NULL
         );
         CREATE TABLE IF NOT EXISTS stops (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            route_id INTEGER NOT NULL REFERENCES routes(id),
+            route_id INTEGER NOT NULL REFERENCES stats_routes(id),
             stop_name TEXT NOT NULL
         );
         CREATE TABLE IF NOT EXISTS passenger_counts (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            route_id INTEGER NOT NULL REFERENCES routes(id),
+            route_id INTEGER NOT NULL REFERENCES stats_routes(id),
             stop_id INTEGER NOT NULL REFERENCES stops(id),
             vehicle_number TEXT,
             counted_at TEXT NOT NULL,
@@ -64,9 +70,9 @@ def init_db():
         CREATE INDEX IF NOT EXISTS idx_counts_time ON passenger_counts(counted_at);
         CREATE INDEX IF NOT EXISTS idx_counts_route ON passenger_counts(route_id);
     """)
-    if c.execute("SELECT COUNT(*) FROM routes").fetchone()[0] == 0:
+    if c.execute("SELECT COUNT(*) FROM stats_routes").fetchone()[0] == 0:
         for number, name, stops in SEED_ROUTES:
-            c.execute("INSERT INTO routes (route_number, route_name) VALUES (?, ?)", (number, name))
+            c.execute("INSERT INTO stats_routes (route_number, route_name) VALUES (?, ?)", (number, name))
             rid = c.lastrowid
             c.executemany("INSERT INTO stops (route_id, stop_name) VALUES (?, ?)",
                           [(rid, s) for s in stops])
@@ -77,8 +83,7 @@ def init_db():
 
 
 def generate_records(conn, days=1, per_hour=1):
-    """Имитация данных с датчиков подсчёта пассажиров."""
-    routes = conn.execute("SELECT id, route_number FROM routes").fetchall()
+    routes = conn.execute("SELECT id, route_number FROM stats_routes").fetchall()
     base = {"А-1": 120, "А-2": 95, "А-3": 150, "А-4": 70, "А-5": 110, "А-6": 85}
     now = datetime.now()
     rows = []
@@ -127,7 +132,6 @@ def build_where(f):
 
 
 def validate_count(data, conn):
-    """Проверка записи. Возвращает (очищенные данные, ошибка)."""
     try:
         route_id = int(data.get("route_id"))
         stop_id = int(data.get("stop_id"))
@@ -164,14 +168,13 @@ def insert_count(conn, d):
     return cur.lastrowid
 
 
-# ---------------------------------------------------------------- страницы
-@app.route("/")
+@stats_bp.route("/")
 def index():
     f = parse_filters(request.args)
     where, params = build_where(f)
     conn = get_db()
 
-    routes = conn.execute("SELECT id, route_number, route_name FROM routes ORDER BY route_number").fetchall()
+    routes = conn.execute("SELECT id, route_number, route_name FROM stats_routes ORDER BY route_number").fetchall()
     stops = conn.execute("SELECT id, route_id, stop_name FROM stops ORDER BY stop_name").fetchall()
 
     t = conn.execute(f"""SELECT COUNT(*) AS n, COALESCE(SUM(boarded),0) AS b, COALESCE(SUM(alighted),0) AS a
@@ -185,7 +188,7 @@ def index():
     peak_hour = max(by_hour, key=lambda r: r["b"])["h"] if by_hour else None
 
     by_route = conn.execute(f"""SELECT r.route_number, SUM(pc.boarded) AS b
-                                FROM passenger_counts pc JOIN routes r ON r.id = pc.route_id
+                                FROM passenger_counts pc JOIN stats_routes r ON r.id = pc.route_id
                                 {where} GROUP BY r.id ORDER BY r.route_number""", params).fetchall()
     by_day = conn.execute(f"""SELECT date(counted_at) AS d, SUM(boarded) AS b
                               FROM passenger_counts pc{where}
@@ -195,7 +198,7 @@ def index():
     records = conn.execute(f"""SELECT pc.id, r.route_number, r.route_name, s.stop_name, pc.vehicle_number,
                                       pc.counted_at, pc.boarded, pc.alighted, pc.source
                                FROM passenger_counts pc
-                               JOIN routes r ON r.id = pc.route_id
+                               JOIN stats_routes r ON r.id = pc.route_id
                                JOIN stops s ON s.id = pc.stop_id
                                {where} ORDER BY pc.counted_at DESC, pc.id DESC LIMIT 30""", params).fetchall()
     conn.close()
@@ -211,14 +214,14 @@ def index():
     }
     stops_json = [{"id": s["id"], "route_id": s["route_id"], "name": s["stop_name"]} for s in stops]
 
-    return render_template("index.html", routes=routes, stops_json=stops_json, records=records,
+    return render_template("stats_index.html", routes=routes, stops_json=stops_json, records=records,
                            filters=f, sources=SOURCES, chart=chart,
                            total_records=total_records, total_boarded=total_boarded,
                            total_alighted=total_alighted, avg_boarded=avg_boarded,
                            peak_hour=peak_hour, now=datetime.now().strftime("%Y-%m-%dT%H:%M"))
 
 
-@app.route("/add", methods=["POST"])
+@stats_bp.route("/add", methods=["POST"])
 def add():
     conn = get_db()
     data, error = validate_count(request.form, conn)
@@ -229,30 +232,30 @@ def add():
         conn.commit()
         flash("Запись добавлена.", "ok")
     conn.close()
-    return redirect(url_for("index"))
+    return redirect(url_for("stats.index"))
 
 
-@app.route("/delete/<int:count_id>", methods=["POST"])
+@stats_bp.route("/delete/<int:count_id>", methods=["POST"])
 def delete(count_id):
     conn = get_db()
     conn.execute("DELETE FROM passenger_counts WHERE id=?", (count_id,))
     conn.commit()
     conn.close()
     flash("Запись удалена.", "ok")
-    return redirect(request.referrer or url_for("index"))
+    return redirect(request.referrer or url_for("stats.index"))
 
 
-@app.route("/generate", methods=["POST"])
+@stats_bp.route("/generate", methods=["POST"])
 def generate():
     conn = get_db()
     n = generate_records(conn, days=1)
     conn.commit()
     conn.close()
     flash(f"Имитация датчиков: добавлено записей — {n}.", "ok")
-    return redirect(url_for("index"))
+    return redirect(url_for("stats.index"))
 
 
-@app.route("/export.csv")
+@stats_bp.route("/export.csv")
 def export_csv():
     f = parse_filters(request.args)
     where, params = build_where(f)
@@ -260,7 +263,7 @@ def export_csv():
     rows = conn.execute(f"""SELECT pc.id, r.route_number, r.route_name, s.stop_name, pc.vehicle_number,
                                    pc.counted_at, pc.boarded, pc.alighted, pc.source
                             FROM passenger_counts pc
-                            JOIN routes r ON r.id = pc.route_id
+                            JOIN stats_routes r ON r.id = pc.route_id
                             JOIN stops s ON s.id = pc.stop_id
                             {where} ORDER BY pc.counted_at""", params).fetchall()
     conn.close()
@@ -269,24 +272,23 @@ def export_csv():
     w.writerow(["ID", "Маршрут", "Название", "Остановка", "ТС", "Время", "Вошло", "Вышло", "Источник"])
     for r in rows:
         w.writerow(list(r))
-    data = "\ufeff" + buf.getvalue()  # BOM, чтобы Excel открыл кириллицу
+    data = "\ufeff" + buf.getvalue()
     return Response(data, mimetype="text/csv",
                     headers={"Content-Disposition": "attachment; filename=passenger_counts.csv"})
 
 
-# --------------------------------------------------------------------- API
-@app.route("/api/routes")
+@stats_bp.route("/api/routes")
 def api_routes():
     conn = get_db()
     out = []
-    for r in conn.execute("SELECT id, route_number, route_name FROM routes ORDER BY route_number"):
+    for r in conn.execute("SELECT id, route_number, route_name FROM stats_routes ORDER BY route_number"):
         stops = conn.execute("SELECT id, stop_name FROM stops WHERE route_id=?", (r["id"],)).fetchall()
         out.append({**dict(r), "stops": [dict(s) for s in stops]})
     conn.close()
     return jsonify(out)
 
 
-@app.route("/api/counts", methods=["GET"])
+@stats_bp.route("/api/counts", methods=["GET"])
 def api_counts_list():
     f = parse_filters(request.args)
     where, params = build_where(f)
@@ -295,16 +297,15 @@ def api_counts_list():
     rows = conn.execute(f"""SELECT pc.id, r.route_number, s.stop_name, pc.vehicle_number,
                                    pc.counted_at, pc.boarded, pc.alighted, pc.source
                             FROM passenger_counts pc
-                            JOIN routes r ON r.id = pc.route_id
+                            JOIN stats_routes r ON r.id = pc.route_id
                             JOIN stops s ON s.id = pc.stop_id
                             {where} ORDER BY pc.counted_at DESC LIMIT ?""", params + [limit]).fetchall()
     conn.close()
     return jsonify([dict(r) for r in rows])
 
 
-@app.route("/api/counts", methods=["POST"])
+@stats_bp.route("/api/counts", methods=["POST"])
 def api_counts_add():
-    """Приём данных от датчиков/бортовых систем. Тело: JSON."""
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
         return jsonify({"error": "Ожидается JSON-объект."}), 400
@@ -321,7 +322,7 @@ def api_counts_add():
     return jsonify({"id": new_id, **clean}), 201
 
 
-@app.route("/api/stats")
+@stats_bp.route("/api/stats")
 def api_stats():
     f = parse_filters(request.args)
     where, params = build_where(f)
@@ -330,13 +331,7 @@ def api_stats():
                                 COALESCE(SUM(alighted),0) AS alighted
                          FROM passenger_counts pc{where}""", params).fetchone()
     per_route = conn.execute(f"""SELECT r.route_number, SUM(pc.boarded) AS boarded, SUM(pc.alighted) AS alighted
-                                 FROM passenger_counts pc JOIN routes r ON r.id = pc.route_id
+                                 FROM passenger_counts pc JOIN stats_routes r ON r.id = pc.route_id
                                  {where} GROUP BY r.id ORDER BY r.route_number""", params).fetchall()
     conn.close()
     return jsonify({**dict(t), "by_route": [dict(r) for r in per_route]})
-
-
-init_db()
-
-if __name__ == "__main__":
-    app.run(debug=True)
