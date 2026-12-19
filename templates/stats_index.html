@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сбор статистики пассажиропотока — Мосгортранс</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='stats_style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard">
+        <header class="header">
+            <div class="brand">
+                <div class="brand-icon">🚌</div>
+                <div>
+                    <h1>МОСГОРТРАНС</h1>
+                    <p>Модуль сбора статистики пассажиропотока • 2026</p>
+                </div>
+            </div>
+            <div class="header-badge">МАДИ</div>
+        </header>
+
+        <div class="main-title">
+            <h2>Сбор статистики пассажиропотока</h2>
+            <p>Регистрация посадки и высадки • фильтры • выгрузка данных</p>
+            <p><a href="{{ url_for('index') }}">← Вернуться к панели мониторинга</a></p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+        {% endwith %}
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <span class="kpi-label">Записей в выборке</span>
+                <span class="kpi-value">{{ total_records }}</span>
+                <span class="kpi-sub">замеров</span>
+            </div>
+            <div class="kpi-card good">
+                <span class="kpi-label">Вошло пассажиров</span>
+                <span class="kpi-value">{{ total_boarded }}</span>
+                <span class="kpi-sub">человек</span>
+            </div>
+            <div class="kpi-card warning">
+                <span class="kpi-label">Вышло пассажиров</span>
+                <span class="kpi-value">{{ total_alighted }}</span>
+                <span class="kpi-sub">человек</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">В среднем на замер</span>
+                <span class="kpi-value">{{ avg_boarded }}</span>
+                <span class="kpi-sub">вошло за остановку</span>
+            </div>
+            <div class="kpi-card critical">
+                <span class="kpi-label">Час пик</span>
+                <span class="kpi-value">{% if peak_hour is not none %}{{ '%02d' % peak_hour }}:00{% else %}—{% endif %}</span>
+                <span class="kpi-sub">максимум посадки</span>
+            </div>
+        </div>
+
+        <div class="panel-grid">
+            <div class="table-card">
+                <h3>Добавить замер</h3>
+                <form class="form" method="post" action="{{ url_for('stats.add') }}">
+                    <label>Маршрут
+                        <select name="route_id" id="form-route" required>
+                            {% for r in routes %}
+                            <option value="{{ r.id }}">{{ r.route_number }} — {{ r.route_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>Остановка
+                        <select name="stop_id" id="form-stop" required></select>
+                    </label>
+                    <label>Номер ТС
+                        <input type="text" name="vehicle_number" maxlength="20" placeholder="А-1-101">
+                    </label>
+                    <label>Время замера
+                        <input type="datetime-local" name="counted_at" value="{{ now }}">
+                    </label>
+                    <div class="form-row">
+                        <label>Вошло
+                            <input type="number" name="boarded" min="0" max="500" value="0" required>
+                        </label>
+                        <label>Вышло
+                            <input type="number" name="alighted" min="0" max="500" value="0" required>
+                        </label>
+                    </div>
+                    <button type="submit" class="btn">Сохранить замер</button>
+                </form>
+                <form method="post" action="{{ url_for('stats.generate') }}">
+                    <button type="submit" class="btn btn-light">Имитировать данные с датчиков</button>
+                </form>
+            </div>
+
+            <div class="table-card">
+                <h3>Фильтр выборки</h3>
+                <form class="form" method="get" action="{{ url_for('stats.index') }}">
+                    <label>Маршрут
+                        <select name="route_id">
+                            <option value="">Все маршруты</option>
+                            {% for r in routes %}
+                            <option value="{{ r.id }}" {% if filters.route_id == r.id|string %}selected{% endif %}>{{ r.route_number }} — {{ r.route_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <div class="form-row">
+                        <label>С даты
+                            <input type="date" name="date_from" value="{{ filters.date_from }}">
+                        </label>
+                        <label>По дату
+                            <input type="date" name="date_to" value="{{ filters.date_to }}">
+                        </label>
+                    </div>
+                    <button type="submit" class="btn">Применить</button>
+                    <a class="btn btn-light" href="{{ url_for('stats.index') }}">Сбросить</a>
+                    <a class="btn btn-light" href="{{ url_for('stats.export_csv', route_id=filters.route_id, date_from=filters.date_from, date_to=filters.date_to) }}">Скачать CSV</a>
+                </form>
+                <p class="hint">Приём данных от датчиков: <code>POST /stats/api/counts</code> (JSON). Сводка: <code>GET /stats/api/stats</code>.</p>
+            </div>
+        </div>
+
+        <div class="charts">
+            <div class="chart-card">
+                <h3>Пассажиропоток по часам</h3>
+                <canvas id="hoursChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>Посадка по маршрутам</h3>
+                <canvas id="routesChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card wide">
+            <h3>Динамика по дням</h3>
+            <canvas id="daysChart"></canvas>
+        </div>
+
+        <div class="table-card">
+            <h3>Последние замеры</h3>
+            {% if records %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Время</th>
+                        <th>Маршрут</th>
+                        <th>Остановка</th>
+                        <th>ТС</th>
+                        <th>Вошло</th>
+                        <th>Вышло</th>
+                        <th>Источник</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in records %}
+                    <tr>
+                        <td>{{ r.counted_at }}</td>
+                        <td><strong>{{ r.route_number }}</strong></td>
+                        <td>{{ r.stop_name }}</td>
+                        <td>{{ r.vehicle_number or '—' }}</td>
+                        <td>{{ r.boarded }}</td>
+                        <td>{{ r.alighted }}</td>
+                        <td><span class="status {{ r.source }}">{{ sources[r.source] }}</span></td>
+                        <td>
+                            <form method="post" action="{{ url_for('stats.delete', count_id=r.id) }}" onsubmit="return confirm('Удалить запись?');">
+                                <button type="submit" class="link-btn">Удалить</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="empty">По выбранным условиям замеров нет. Измените фильтр или добавьте первый замер.</p>
+            {% endif %}
+        </div>
+
+        <footer class="footer">
+            <p>© 2026 ГУП «Мосгортранс» • Модуль сбора статистики • Проект выполнен студентами МАДИ</p>
+        </footer>
+    </div>
+
+    <script id="chart-data" type="application/json">{{ chart | tojson }}</script>
+    <script id="stops-data" type="application/json">{{ stops_json | tojson }}</script>
+    <script src="{{ url_for('static', filename='stats_script.js') }}"></script>
+</body>
+</html>
