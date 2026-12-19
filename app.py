@@ -52,3 +52,7 @@ def index():
 
 if __name__ == '__main__':
     app.run(debug=True)
+    from modules.stats import stats_bp, init_stats_db
+
+init_stats_db()
+app.register_blueprint(stats_bp, url_prefix='/stats')
