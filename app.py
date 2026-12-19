@@ -13,20 +13,27 @@ def init_db():
                   passengers_day INTEGER,
                   load_percent INTEGER,
                   status TEXT)''')
-    c.execute("DELETE FROM routes")
-    data = [
-        ("А-1", "Центр - Вокзал", 12500, 85, "warning"),
-        ("А-2", "Спальный район - Центр", 9800, 65, "good"),
-        ("А-3", "Кольцевой маршрут", 15000, 95, "critical"),
-        ("А-4", "Пригород - Метро", 7200, 45, "good"),
-        ("А-5", "Аэропорт - Центр", 11000, 75, "warning"),
-        ("А-6", "Вокзал - Аэропорт", 8500, 55, "good")
-    ]
-    c.executemany("INSERT INTO routes VALUES (NULL, ?, ?, ?, ?, ?)", data)
+    if c.execute("SELECT COUNT(*) FROM routes").fetchone()[0] == 0:
+        data = [
+            ("А-1", "Центр - Вокзал", 12500, 85, "warning"),
+            ("А-2", "Спальный район - Центр", 9800, 65, "good"),
+            ("А-3", "Кольцевой маршрут", 15000, 95, "critical"),
+            ("А-4", "Пригород - Метро", 7200, 45, "good"),
+            ("А-5", "Аэропорт - Центр", 11000, 75, "warning"),
+            ("А-6", "Вокзал - Аэропорт", 8500, 55, "good")
+        ]
+        c.executemany("INSERT INTO routes VALUES (NULL, ?, ?, ?, ?, ?)", data)
     conn.commit()
     conn.close()
 
 init_db()
+
+# --- Интеграция модуля 11 ---
+from modules.stats import stats_bp, init_stats_db
+
+init_stats_db()
+app.register_blueprint(stats_bp, url_prefix='/stats')
+
 
 @app.route('/')
 def index():
@@ -52,7 +59,3 @@ def index():
 
 if __name__ == '__main__':
     app.run(debug=True)
-    from modules.stats import stats_bp, init_stats_db
-
-init_stats_db()
-app.register_blueprint(stats_bp, url_prefix='/stats')
