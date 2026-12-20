@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Прогноз загрузки маршрутов — Мосгортранс</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='forecast_style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="dashboard">
+        <header class="header">
+            <div class="brand">
+                <div class="brand-icon">🚌</div>
+                <div>
+                    <h1>МОСГОРТРАНС</h1>
+                    <p>Модуль прогнозирования загрузки маршрутов • 2026</p>
+                </div>
+            </div>
+            <div class="header-badge">МАДИ</div>
+        </header>
+
+        <div class="main-title">
+            <h2>Прогноз загрузки маршрутов</h2>
+            <p>Ожидаемая посадка по часам и дням • пиковые часы • точность прогноза</p>
+            <p><a href="{{ url_for('index') }}">← Вернуться к панели мониторинга</a> ·
+               <a href="{{ url_for('stats.index') }}">Сбор статистики</a></p>
+        </div>
+
+        <form class="toolbar" method="get" action="{{ url_for('forecast.index') }}">
+            <label>Маршрут
+                <select name="route_id" onchange="this.form.submit()">
+                    {% for r in routes %}
+                    <option value="{{ r.id }}" {% if r.id == chosen.id %}selected{% endif %}>{{ r.route_number }} — {{ r.route_name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <noscript><button type="submit" class="btn">Показать</button></noscript>
+        </form>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <span class="kpi-label">Посадка завтра</span>
+                <span class="kpi-value">{{ total_tomorrow }}</span>
+                <span class="kpi-sub">человек, {{ tomorrow_label }}</span>
+            </div>
+            <div class="kpi-card critical">
+                <span class="kpi-label">Час пик завтра</span>
+                <span class="kpi-value">{{ peak_hour or '—' }}</span>
+                <span class="kpi-sub">ожидаемый максимум</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">К вчерашнему дню</span>
+                <span class="kpi-value">{% if change is not none %}{{ '%+d' % change }}%{% else %}—{% endif %}</span>
+                <span class="kpi-sub">прогноз к факту</span>
+            </div>
+            <div class="kpi-card good">
+                <span class="kpi-label">Точность прогноза</span>
+                <span class="kpi-value">{% if accuracy is not none %}{{ accuracy }}%{% else %}—{% endif %}</span>
+                <span class="kpi-sub">проверка на вчерашнем дне</span>
+            </div>
+            <div class="kpi-card warning">
+                <span class="kpi-label">Часов повышенного спроса</span>
+                <span class="kpi-value">{{ busy_hours }}</span>
+                <span class="kpi-sub">из {{ hours_count }} часов</span>
+            </div>
+        </div>
+
+        <div class="charts">
+            <div class="chart-card">
+                <h3>Маршрут {{ chosen.route_number }}: по часам</h3>
+                <canvas id="hoursChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>Все маршруты: посадка за день</h3>
+                <canvas id="routesChart"></canvas>
+            </div>
+        </div>
+
+        <div class="two-cols">
+            <div class="table-card">
+                <h3>Прогноз на завтра по часам</h3>
+                <table>
+                    <thead>
+                        <tr><th>Час</th><th>Посадка</th><th>К среднему часу</th><th>Уровень</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for r in hour_rows %}
+                        <tr>
+                            <td>{{ r.hour }}</td>
+                            <td>{{ r.value }}</td>
+                            <td>×{{ '%.2f'|format(r.index) }}</td>
+                            <td><span class="status {{ r.level }}">{{ levels[r.level] }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="table-card">
+                <h3>Прогноз на 7 дней</h3>
+                <table>
+                    <thead>
+                        <tr><th>День</th><th>Посадка</th><th>Час пик</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for w in week %}
+                        <tr><td>{{ w.label }}</td><td>{{ w.total }}</td><td>{{ w.peak }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <p class="note">Метод: {{ method }}. Уровень часа: «Пик» — от 1,5 среднего часа дня, «Повышенный» — от 1,2. Прогноз строится только по полным дням, поэтому сегодняшние замеры в него ещё не входят. Данные — из модуля сбора статистики.</p>
+
+        <footer class="footer">
+            <p>© 2026 ГУП «Мосгортранс» • Модуль прогнозирования • Проект выполнен студентами МАДИ</p>
+        </footer>
+    </div>
+
+    <script id="chart-data" type="application/json">{{ chart | tojson }}</script>
+    <script src="{{ url_for('static', filename='forecast_script.js') }}"></script>
+</body>
+</html>
