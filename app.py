@@ -34,6 +34,10 @@ from modules.stats import stats_bp, init_stats_db
 init_stats_db()
 app.register_blueprint(stats_bp, url_prefix='/stats')
 
+# --- Интеграция модуля 12 ---
+from modules.forecast import forecast_bp
+app.register_blueprint(forecast_bp, url_prefix='/forecast')
+
 
 @app.route('/')
 def index():
