@@ -1,31 +1,15 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ошибка {{ code }} — Мосгортранс</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='auth_style.css') }}">
-</head>
-<body>
-    <div class="dashboard">
-        <header class="header">
-            <div class="brand">
-                <div class="brand-icon">🚌</div>
-                <div>
-                    <h1>МОСГОРТРАНС</h1>
-                    <p>Система мониторинга пассажиропотока • 2026</p>
-                </div>
-            </div>
-            <div class="header-badge">МАДИ</div>
-        </header>
-        {% include 'user_bar.html' %}
+{% extends "base.html" %}
 
+{% block title %}Ошибка {{ code }} — Мосгортранс{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='auth_style.css') }}">
+{% endblock %}
+
+{% block content %}
         <div class="login-card error-card">
             <div class="error-code">{{ code }}</div>
             <p>{{ message }}</p>
             <a class="btn" href="{{ url_for('index') }}">На главную</a>
         </div>
-    </div>
-</body>
-</html>
+{% endblock %}
