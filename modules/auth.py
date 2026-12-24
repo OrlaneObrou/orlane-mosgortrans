@@ -63,6 +63,7 @@ def init_auth(app):
     for code, text in {
         400: "Форма устарела или повреждена. Вернитесь назад, обновите страницу и повторите.",
         403: "У вашей роли нет доступа к этой странице.",
+        404: "Такой страницы нет.",
     }.items():
         app.register_error_handler(
             code, lambda e, c=code, t=text: (render_template("auth_error.html", code=c, message=t), c))
