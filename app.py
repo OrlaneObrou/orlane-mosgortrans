@@ -38,6 +38,10 @@ app.register_blueprint(stats_bp, url_prefix='/stats')
 from modules.forecast import forecast_bp
 app.register_blueprint(forecast_bp, url_prefix='/forecast')
 
+# --- Интеграция модуля 15 ---
+from modules.auth import init_auth
+init_auth(app)
+
 
 @app.route('/')
 def index():
