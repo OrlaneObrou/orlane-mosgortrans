@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пользователи — Мосгортранс</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='auth_style.css') }}">
+</head>
+<body>
+    <div class="dashboard">
+        <header class="header">
+            <div class="brand">
+                <div class="brand-icon">🚌</div>
+                <div>
+                    <h1>МОСГОРТРАНС</h1>
+                    <p>Модуль разграничения доступа • 2026</p>
+                </div>
+            </div>
+            <div class="header-badge">МАДИ</div>
+        </header>
+        {% include 'user_bar.html' %}
+
+        <div class="main-title">
+            <h2>Пользователи и роли</h2>
+            <p>Наблюдатель видит панель. Аналитик ещё видит прогноз и статистику. Администратор управляет данными и пользователями.</p>
+            <p><a href="{{ url_for('index') }}">← Вернуться к панели мониторинга</a></p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+        {% endwith %}
+
+        <div class="table-card">
+            <h3>Учётные записи</h3>
+            <table>
+                <thead>
+                    <tr><th>Логин</th><th>Имя</th><th>Роль</th><th>Создан</th><th></th></tr>
+                </thead>
+                <tbody>
+                    {% for u in rows %}
+                    <tr>
+                        <td><strong>{{ u.username }}</strong>{% if u.id == user.id %} (вы){% endif %}</td>
+                        <td>{{ u.full_name or '—' }}</td>
+                        <td>
+                            <form method="post" action="{{ url_for('auth.change_role', uid=u.id) }}" class="inline-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <select name="role" {% if u.id == user.id %}disabled{% endif %}>
+                                    {% for key, label in role_labels.items() %}
+                                    <option value="{{ key }}" {% if key == u.role %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                {% if u.id != user.id %}<button type="submit" class="btn btn-light">Сохранить</button>{% endif %}
+                            </form>
+                        </td>
+                        <td>{{ u.created_at }}</td>
+                        <td>
+                            {% if u.id != user.id %}
+                            <form method="post" action="{{ url_for('auth.delete_user', uid=u.id) }}" onsubmit="return confirm('Удалить пользователя?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="link-btn">Удалить</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-card">
+            <h3>Новый пользователь</h3>
+            <form class="form" method="post" action="{{ url_for('auth.add_user') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-row">
+                    <label>Логин
+                        <input type="text" name="username" required minlength="3" maxlength="32" autocomplete="off">
+                    </label>
+                    <label>Имя
+                        <input type="text" name="full_name" maxlength="80">
+                    </label>
+                </div>
+                <div class="form-row">
+                    <label>Пароль
+                        <input type="password" name="password" required minlength="6" autocomplete="new-password">
+                    </label>
+                    <label>Роль
+                        <select name="role">
+                            {% for key, label in role_labels.items() %}
+                            <option value="{{ key }}" {% if key == 'viewer' %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                </div>
+                <button type="submit" class="btn">Добавить пользователя</button>
+            </form>
+        </div>
+
+        <footer class="footer">
+            <p>© 2026 ГУП «Мосгортранс» • Модуль разграничения доступа • Проект выполнен студентами МАДИ</p>
+        </footer>
+    </div>
+</body>
+</html>
