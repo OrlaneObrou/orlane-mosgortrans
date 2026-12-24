@@ -1,31 +1,18 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Мониторинг пассажиропотока — Мосгортранс</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-</head>
-<body>
-    <div class="dashboard">
-        <header class="header">
-            <div class="brand">
-                <div class="brand-icon">🚌</div>
-                <div>
-                    <h1>МОСГОРТРАНС</h1>
-                    <p>Система мониторинга пассажиропотока • 2026</p>
-                </div>
-            </div>
-            <div class="header-badge">МАДИ</div>
-        </header>
+{% extends "base.html" %}
 
+{% block title %}Мониторинг пассажиропотока — Мосгортранс{% endblock %}
+
+{% block head %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block footer_text %}© 2026 ГУП «Мосгортранс» • Модуль визуализации • Проект выполнен студентами МАДИ{% endblock %}
+
+{% block content %}
         <div class="main-title">
             <h2>Панель мониторинга</h2>
             <p>Загрузка маршрутов • статистика • аналитика</p>
-                        <p><a href="{{ url_for('stats.index') }}">Сбор статистики</a> · <a href="{{ url_for('forecast.index') }}">Прогноз</a></p>
         </div>
-        
 
         <div class="kpi-grid">
             <div class="kpi-card">
@@ -100,17 +87,13 @@
             </table>
         </div>
 
-        <footer class="footer">
-            <p>© 2026 ГУП «Мосгортранс» • Модуль визуализации • Проект выполнен студентами МАДИ</p>
-        </footer>
-    </div>
+        <div id="chart-data"
+             data-labels='{{ routes | map(attribute=0) | list | tojson }}'
+             data-passengers='{{ routes | map(attribute=2) | list | tojson }}'
+             data-loads='{{ routes | map(attribute=3) | list | tojson }}'
+             style="display:none;"></div>
+{% endblock %}
 
-    <div id="chart-data"
-         data-labels='{{ routes | map(attribute=0) | list | tojson }}'
-         data-passengers='{{ routes | map(attribute=2) | list | tojson }}'
-         data-loads='{{ routes | map(attribute=3) | list | tojson }}'
-         style="display:none;"></div>
-
+{% block scripts %}
     <script src="{{ url_for('static', filename='script.js') }}"></script>
-</body>
-</html>
+{% endblock %}
