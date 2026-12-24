@@ -1,37 +1,21 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Сбор статистики пассажиропотока — Мосгортранс</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+{% extends "base.html" %}
+
+{% block title %}Сбор статистики пассажиропотока — Мосгортранс{% endblock %}
+
+{% block head %}
     <link rel="stylesheet" href="{{ url_for('static', filename='stats_style.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-</head>
-<body>
-    <div class="dashboard">
-        <header class="header">
-            <div class="brand">
-                <div class="brand-icon">🚌</div>
-                <div>
-                    <h1>МОСГОРТРАНС</h1>
-                    <p>Модуль сбора статистики пассажиропотока • 2026</p>
-                </div>
-            </div>
-            <div class="header-badge">МАДИ</div>
-        </header>
+{% endblock %}
 
+{% block subtitle %}Модуль сбора статистики пассажиропотока • 2026{% endblock %}
+
+{% block footer_text %}© 2026 ГУП «Мосгортранс» • Модуль сбора статистики • Проект выполнен студентами МАДИ{% endblock %}
+
+{% block content %}
         <div class="main-title">
             <h2>Сбор статистики пассажиропотока</h2>
             <p>Регистрация посадки и высадки • фильтры • выгрузка данных</p>
-            <p><a href="{{ url_for('index') }}">← Вернуться к панели мониторинга</a></p>
         </div>
-
-        {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-        <div class="flash {{ category }}">{{ message }}</div>
-        {% endfor %}
-        {% endwith %}
 
         <div class="kpi-grid">
             <div class="kpi-card">
@@ -178,14 +162,10 @@
             <p class="empty">По выбранным условиям замеров нет. Измените фильтр или добавьте первый замер.</p>
             {% endif %}
         </div>
+{% endblock %}
 
-        <footer class="footer">
-            <p>© 2026 ГУП «Мосгортранс» • Модуль сбора статистики • Проект выполнен студентами МАДИ</p>
-        </footer>
-    </div>
-
+{% block scripts %}
     <script id="chart-data" type="application/json">{{ chart | tojson }}</script>
     <script id="stops-data" type="application/json">{{ stops_json | tojson }}</script>
     <script src="{{ url_for('static', filename='stats_script.js') }}"></script>
-</body>
-</html>
+{% endblock %}
