@@ -1,37 +1,20 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Пользователи — Мосгортранс</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='auth_style.css') }}">
-</head>
-<body>
-    <div class="dashboard">
-        <header class="header">
-            <div class="brand">
-                <div class="brand-icon">🚌</div>
-                <div>
-                    <h1>МОСГОРТРАНС</h1>
-                    <p>Модуль разграничения доступа • 2026</p>
-                </div>
-            </div>
-            <div class="header-badge">МАДИ</div>
-        </header>
-        {% include 'user_bar.html' %}
+{% extends "base.html" %}
 
+{% block title %}Пользователи — Мосгортранс{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='auth_style.css') }}">
+{% endblock %}
+
+{% block subtitle %}Модуль разграничения доступа • 2026{% endblock %}
+
+{% block footer_text %}© 2026 ГУП «Мосгортранс» • Модуль разграничения доступа • Проект выполнен студентами МАДИ{% endblock %}
+
+{% block content %}
         <div class="main-title">
             <h2>Пользователи и роли</h2>
             <p>Наблюдатель видит панель. Аналитик ещё видит прогноз и статистику. Администратор управляет данными и пользователями.</p>
-            <p><a href="{{ url_for('index') }}">← Вернуться к панели мониторинга</a></p>
         </div>
-
-        {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-        <div class="flash {{ category }}">{{ message }}</div>
-        {% endfor %}
-        {% endwith %}
 
         <div class="table-card">
             <h3>Учётные записи</h3>
@@ -97,10 +80,4 @@
                 <button type="submit" class="btn">Добавить пользователя</button>
             </form>
         </div>
-
-        <footer class="footer">
-            <p>© 2026 ГУП «Мосгортранс» • Модуль разграничения доступа • Проект выполнен студентами МАДИ</p>
-        </footer>
-    </div>
-</body>
-</html>
+{% endblock %}
