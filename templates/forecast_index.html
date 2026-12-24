@@ -1,31 +1,20 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Прогноз загрузки маршрутов — Мосгортранс</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+{% extends "base.html" %}
+
+{% block title %}Прогноз загрузки маршрутов — Мосгортранс{% endblock %}
+
+{% block head %}
     <link rel="stylesheet" href="{{ url_for('static', filename='forecast_style.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-</head>
-<body>
-    <div class="dashboard">
-        <header class="header">
-            <div class="brand">
-                <div class="brand-icon">🚌</div>
-                <div>
-                    <h1>МОСГОРТРАНС</h1>
-                    <p>Модуль прогнозирования загрузки маршрутов • 2026</p>
-                </div>
-            </div>
-            <div class="header-badge">МАДИ</div>
-        </header>
+{% endblock %}
 
+{% block subtitle %}Модуль прогнозирования загрузки маршрутов • 2026{% endblock %}
+
+{% block footer_text %}© 2026 ГУП «Мосгортранс» • Модуль прогнозирования • Проект выполнен студентами МАДИ{% endblock %}
+
+{% block content %}
         <div class="main-title">
             <h2>Прогноз загрузки маршрутов</h2>
             <p>Ожидаемая посадка по часам и дням • пиковые часы • точность прогноза</p>
-            <p><a href="{{ url_for('index') }}">← Вернуться к панели мониторинга</a> ·
-               <a href="{{ url_for('stats.index') }}">Сбор статистики</a></p>
         </div>
 
         <form class="toolbar" method="get" action="{{ url_for('forecast.index') }}">
@@ -113,13 +102,9 @@
         </div>
 
         <p class="note">Метод: {{ method }}. Уровень часа: «Пик» — от 1,5 среднего часа дня, «Повышенный» — от 1,2. Прогноз строится только по полным дням, поэтому сегодняшние замеры в него ещё не входят. Данные — из модуля сбора статистики.</p>
+{% endblock %}
 
-        <footer class="footer">
-            <p>© 2026 ГУП «Мосгортранс» • Модуль прогнозирования • Проект выполнен студентами МАДИ</p>
-        </footer>
-    </div>
-
+{% block scripts %}
     <script id="chart-data" type="application/json">{{ chart | tojson }}</script>
     <script src="{{ url_for('static', filename='forecast_script.js') }}"></script>
-</body>
-</html>
+{% endblock %}
