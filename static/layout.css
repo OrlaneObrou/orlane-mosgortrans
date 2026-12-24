@@ -1,0 +1,28 @@
+/* Общее оформление и навигация (Module 13) */
+a { color: #c65d2e; }
+a:hover { color: #9c3f1a; }
+a.brand { text-decoration: none; color: inherit; }
+.header { gap: 16px; flex-wrap: wrap; }
+
+.topnav { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #ffffff; border: 1px solid #edd9c9; border-radius: 12px; padding: 8px 12px; margin-bottom: 30px; box-shadow: 0 1px 3px rgba(60, 36, 22, 0.06); }
+.nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+.nav-link { padding: 8px 14px; border-radius: 8px; color: #8a5a44; text-decoration: none; font-size: 14px; font-weight: 500; }
+.nav-link:hover { background: #f5e6da; color: #3b2416; }
+.nav-link.active { background: #c65d2e; color: #ffffff; }
+.nav-user { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #8a5a44; flex-wrap: wrap; }
+.nav-user form { margin: 0; }
+.role-badge { padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; background: #c65d2e20; color: #c65d2e; }
+.logout-btn { background: none; border: 1px solid #edd9c9; color: #8a5a44; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+.logout-btn:hover { background: #f5e6da; }
+.nav-link:focus-visible, .logout-btn:focus-visible { outline: 2px solid #c65d2e; outline-offset: 2px; }
+
+.flash { padding: 12px 16px; border-radius: 10px; margin-bottom: 20px; font-size: 14px; }
+.flash.ok { background: #4c8c5a20; color: #4c8c5a; border: 1px solid #4c8c5a40; }
+.flash.error { background: #c0392b20; color: #c0392b; border: 1px solid #c0392b40; }
+
+@media (max-width: 768px) {
+    .topnav { flex-direction: column; align-items: stretch; }
+    .nav-links { justify-content: flex-start; }
+    .nav-user { justify-content: space-between; }
+    .main-title h2 { font-size: 26px; }
+}
