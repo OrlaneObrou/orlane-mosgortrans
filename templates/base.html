@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Мосгортранс{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='layout.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <div class="dashboard">
+        <header class="header">
+            <a class="brand" href="{{ url_for('index') }}">
+                <div class="brand-icon">🚌</div>
+                <div>
+                    <h1>МОСГОРТРАНС</h1>
+                    <p>{% block subtitle %}Система мониторинга пассажиропотока • 2026{% endblock %}</p>
+                </div>
+            </a>
+            <div class="header-badge">МАДИ</div>
+        </header>
+
+        {% if user %}
+        {% set ep = request.endpoint or '' %}
+        <nav class="topnav" aria-label="Основное меню">
+            <div class="nav-links">
+                <a href="{{ url_for('index') }}" class="nav-link{% if ep == 'index' %} active{% endif %}"{% if ep == 'index' %} aria-current="page"{% endif %}>Панель мониторинга</a>
+                {% if has_role('analyst') %}
+                <a href="{{ url_for('stats.index') }}" class="nav-link{% if ep.startswith('stats.') %} active{% endif %}"{% if ep.startswith('stats.') %} aria-current="page"{% endif %}>Сбор статистики</a>
+                <a href="{{ url_for('forecast.index') }}" class="nav-link{% if ep.startswith('forecast.') %} active{% endif %}"{% if ep.startswith('forecast.') %} aria-current="page"{% endif %}>Прогноз</a>
+                {% endif %}
+                {% if has_role('admin') %}
+                <a href="{{ url_for('auth.users') }}" class="nav-link{% if ep == 'auth.users' %} active{% endif %}"{% if ep == 'auth.users' %} aria-current="page"{% endif %}>Пользователи</a>
+                {% endif %}
+            </div>
+            <div class="nav-user">
+                <span>{{ user.full_name or user.username }}</span>
+                <span class="role-badge">{{ role_labels[user.role] }}</span>
+                <form method="post" action="{{ url_for('auth.logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="logout-btn">Выйти</button>
+                </form>
+            </div>
+        </nav>
+        {% endif %}
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <div class="flash {{ category }}" role="status">{{ message }}</div>
+        {% endfor %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+
+        <footer class="footer">
+            <p>{% block footer_text %}© 2026 ГУП «Мосгортранс» • Проект выполнен студентами МАДИ{% endblock %}</p>
+        </footer>
+    </div>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>
